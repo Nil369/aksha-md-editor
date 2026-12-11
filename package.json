@@ -1,6 +1,6 @@
 {
     "name": "aksha-md-editor",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "A fast, mobile-responsive, production-ready Markdown Editor for React powered by CodeMirror 6, shadcn/ui, KaTeX, Mermaid, ECharts, and Aksha Diagrams.",
     "main": "dist/index.js",
     "module": "dist/index.mjs",
