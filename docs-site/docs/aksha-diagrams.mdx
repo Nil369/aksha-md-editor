@@ -1,0 +1,177 @@
+---
+sidebar_position: 3
+title: Aksha Diagrams Integration
+description: Step-by-step guide to authoring, browsing 47+ mini-preview templates, syntax-highlighting, autocompleting, and rendering Aksha Diagrams vector SVGs inside Aksha MD Editor.
+keywords: [aksha-diagrams, markdown diagrams, scientific svg, physics diagrams, chemistry diagrams, architecture diagrams]
+---
+
+# Aksha Diagrams Integration
+
+**Aksha MD Editor v2** natively integrates [`aksha-diagrams`](https://aksha-diagrams.akashhalder.in/) — both inside the **editor** (a searchable visual gallery with mini SVG previews, syntax highlighting, context-aware autocomplete, and live diagnostics) and in the **Preview pane** (theme-aware vector SVG rendering).
+
+---
+
+## What is Aksha Diagrams?
+
+[`aksha-diagrams`](https://aksha-diagrams.akashhalder.in/) is a zero-config TypeScript library that compiles concise fenced ```` ```ad ```` code blocks into crisp, print-safe, deterministic vector SVGs across **7 scientific and engineering domains**:
+
+- **Physics** (`physics`): mass-spring oscillators, free-body inclines, ray optics, pendulums, RC circuits, half-adder logic circuits, CMOS inverters, quantum wells, Feynman diagrams, Minkowski spacetime, electric dipole field lines, damped waveforms
+- **Mathematics** (`math`): Cartesian plots, Riemann sums, trigonometric unit circles, 3-set Venn diagrams, 3D surface plots, normal distributions, 2D vector fields, complex plane roots
+- **Chemistry** (`chem`): molecular structures (OpenChemLib), reaction energy profiles, Bohr atomic models, hybrid orbitals, reversible reaction arrows
+- **Biology** (`bio`): DNA double helices, phospholipid bilayers, motor neurons & synapses, human heart chambers, chloroplast photosynthesis, cortical brain lobes
+- **Software Architecture** (`arch`): microservices architecture graphs, sequence diagrams, finite state machines (DFA), MLP neural networks
+- **Data Visualization** (`data`): bar charts, smooth line charts, histograms with KDE, correlation heatmaps, donut pie charts, radar benchmarks, 3D volumetric bar plots
+- **Geology** (`geo`): folded sedimentary strata, normal faults, Earth interior cross-sections, 3D geological blocks, topographic contour maps
+
+---
+
+## Step 1: Out-of-the-Box Usage in `MarkdownEditor`
+
+`aksha-diagrams` is **enabled by default** in `aksha-md-editor` v2 (`enableAkshaDiagrams={true}`). No extra plugins or CSS imports are required beyond `aksha-md-editor/styles.css` (or `dist/auto.css` when using the browser CDN).
+
+```tsx
+import { useState } from "react";
+import { MarkdownEditor } from "aksha-md-editor";
+import "aksha-md-editor/styles.css";
+
+const initialMarkdown = `# Harmonic Oscillator
+
+\`\`\`ad center caption="Figure 1: Mass-spring system"
+domain physics
+size 520 220
+
+wall(40, 35, 150, orientation="vertical")
+spring(from=[40, 110], to=[210, 110], coils=9, label="$k$")
+mass(210, 76, 86, 68, label="$m$")
+vector([296, 110], [430, 110], label="$F = -kx$", color="#ef4444")
+\`\`\`
+`;
+
+export default function DiagramEditor() {
+  const [content, setContent] = useState(initialMarkdown);
+
+  return (
+    <MarkdownEditor
+      value={content}
+      onChange={setContent}
+      theme="auto"
+      enableAkshaDiagrams={true}
+      akshaDiagramsTheme="auto"
+      height="650px"
+    />
+  );
+}
+```
+
+### What happens automatically?
+
+1. **Visual Diagram Gallery with Mini SVG Previews**: Click **Diagrams** in the toolbar to search and filter **47+ diagrams across all 7 domains**, each rendered with a live mini SVG preview thumbnail before you insert it.
+2. **Syntax Highlighting**: Detects ```` ```ad ````, ```` ```aksha-diagram ````, and ```` ```aksha-diagrams ```` fences and highlights directives, domain names, 146+ primitives, parameter keys, hex colors, numbers, strings, and comments.
+3. **Smart Autocomplete**: Press `Ctrl+Space` (or start typing inside an ```` ```ad ```` block) to get context-aware suggestions powered by `getCompletions` from `aksha-diagrams/language`.
+4. **Live Diagnostics**: Invalid directives or malformed calls inside ```` ```ad ```` blocks display inline squiggle warnings/errors via `validateDiagram` (automatically disabled when `performanceMode={true}`).
+5. **Theme-Aware SVG Preview**: Diagrams without an explicit `theme` automatically follow the editor's `light` or `dark` theme, while diagrams specifying `theme blueprint` or `theme paper` keep their custom look.
+
+---
+
+## Step 2: Fence Options, Alignment & Themes
+
+You can configure alignment, figure width, caption, and theme directly on the opening fence line or via directives inside the block:
+
+```markdown
+\`\`\`ad right width="45%" theme="blueprint" caption="Figure 2: Aspirin Structure"
+domain chem
+size 420 220
+
+molecule("CC(=O)Oc1ccccc1C(=O)O", x=210, y=110, scale=0.9, label="Aspirin")
+\`\`\`
+```
+
+### Supported Fence Modifiers
+
+| Option | Values | Description |
+| :--- | :--- | :--- |
+| Alignment | `left`, `right`, `center` | Newspaper-style text wrapping (`left`/`right` automatically stack cleanly on mobile `< 640px`) |
+| `width` | `"45%"`, `"360px"` | Controls figure container width |
+| `caption` | `"Figure 1: ..."` | Renders an italic `<figcaption>` beneath the SVG |
+| `theme` | `"light"`, `"dark"`, `"blueprint"`, `"paper"`, `"default"` | Overrides `akshaDiagramsTheme` for this block |
+
+---
+
+## Step 3: Using `Preview` or Diagram Helpers Separately
+
+### Standalone `<Preview />`
+
+If you only want to render Markdown + Aksha Diagrams without the editor:
+
+```tsx
+import { Preview } from "aksha-md-editor";
+import "aksha-md-editor/styles.css";
+
+export function DiagramViewer({ markdown }: { markdown: string }) {
+  return (
+    <Preview
+      content={markdown}
+      theme="auto"
+      enableAkshaDiagrams={true}
+      akshaDiagramsTheme="auto"
+    />
+  );
+}
+```
+
+### Accessing the Template Catalog (`AD_DIAGRAM_TEMPLATES`)
+
+You can import `AD_DIAGRAM_TEMPLATES` directly in platforms like **Aksha Docs** to power custom sidebars or slash commands:
+
+```tsx
+import { AD_DIAGRAM_TEMPLATES } from "aksha-md-editor";
+
+console.log(AD_DIAGRAM_TEMPLATES.length); // 47 templates across 7 domains
+```
+
+See the [API Reference](./api-reference) for full signatures of all exported language, validation, completion, and template helpers.
+
+---
+
+## Step 4: Domain Examples
+
+### Software Architecture (`arch`)
+
+```markdown
+\`\`\`ad center caption="Microservices Request Flow"
+domain arch
+direction RIGHT
+size 560 220
+
+node("client", "Web Client", type="client")
+node("gw", "API Gateway", type="gateway", sublabel="Auth & Rate Limit")
+node("db", "PostgreSQL", type="database")
+edge("client", "gw", label="HTTPS")
+edge("gw", "db", label="SQL", style="dashed")
+\`\`\`
+```
+
+### Mathematics (`math`)
+
+```markdown
+\`\`\`ad center caption="Damped Sine Oscillation"
+domain math
+size 520 250
+
+axes(x=[-4, 4], y=[-2, 2], grid=true, xLabel="$x$", yLabel="$y$")
+plot("sin(x) * exp(-0.2*x)", label="$e^{-0.2x}\\sin x$", color="#4f46e5")
+\`\`\`
+```
+
+### Data Visualization (`data`)
+
+```markdown
+\`\`\`ad center caption="Quarterly Growth"
+domain data
+size 520 260
+
+series("Revenue", [42, 58, 65, 84])
+series("Costs", [28, 34, 39, 45])
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Quarterly Growth", yLabel="Index")
+\`\`\`
+```

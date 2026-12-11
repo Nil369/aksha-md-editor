@@ -1,25 +1,16 @@
 ---
 sidebar_position: 2
+description: Install and configure Aksha MD Editor v2 via npm, pnpm, yarn, bun, or zero-config unpkg browser CDN.
+keywords: [install aksha-md-editor, react markdown editor setup, unpkg cdn markdown editor]
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import Heading from '@theme/Heading';
-import styles from '../src/pages/index.module.css';
+import BrowserOnly from '@docusaurus/BrowserOnly';
 import LiveAkshaEditor from '../src/components/LiveAkshaEditor';
 
 # Getting Started
 
-Get up and running with Aksha MD Editor in minutes!
-
-<div align="center">
-  <img src="https://ik.imagekit.io/AkashPortfolioAssets/product_demo_videos/aksha_docs/aksha-md-editor-banner.png?updatedAt=1765364484876" alt="Aksha MD Editor Banner" width="100%" style={
-    { 
-      marginTop: '20px', 
-      marginBottom: '20px',
-      borderRadius: '15px'
-    }
-    } />
-</div>
+Get up and running with **Aksha MD Editor v2** in React or plain HTML in minutes!
 
 ## Installation
 
@@ -27,41 +18,48 @@ Install the package using your preferred package manager:
 
 <Tabs>
   <TabItem value="npm" label="npm" default>
-    ```bash npm
+    ```bash
     npm install aksha-md-editor
     ```
   </TabItem>
   <TabItem value="pnpm" label="pnpm">
-    ```bash pnpm
+    ```bash
     pnpm add aksha-md-editor
     ```
   </TabItem>
   <TabItem value="yarn" label="yarn">
-    ```bash yarn
+    ```bash
     yarn add aksha-md-editor
     ```
   </TabItem>
   <TabItem value="bun" label="bun">
-    ```bash bun
+    ```bash
     bun add aksha-md-editor
     ```
   </TabItem>
 </Tabs>
 
+:::important CSS Import Required
+Import `aksha-md-editor/styles.css` once in your app entry or component so editor themes, shadcn/ui toolbar popovers, bundled code highlighting, and Aksha Diagrams layouts render properly.
+:::
 
-### Example Usage with Download and Theme Toggle
+## Quick Usage with Theme Toggle & Export
 
 <Tabs>
-
-  <TabItem value="code" label="👨‍💻Code">
+  <TabItem value="code" label="React / TSX" default>
     ```tsx showLineNumbers
     import { useState } from "react";
     import { MarkdownEditor } from "aksha-md-editor";
     import "aksha-md-editor/styles.css";
 
-    function DownloadButton({ text }) {
+    export default function App() {
+      const [markdown, setMarkdown] = useState(
+        "# Welcome to Aksha MD Editor v2\n\nStart writing Markdown, math, or `ad` diagrams!"
+      );
+      const [theme, setTheme] = useState<"light" | "dark">("light");
+
       const handleDownload = () => {
-        const blob = new Blob([text], { type: "text/markdown" });
+        const blob = new Blob([markdown], { type: "text/markdown" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -71,202 +69,140 @@ Install the package using your preferred package manager:
       };
 
       return (
-        <button
-          onClick={handleDownload}
-          style={{
-            padding: "8px 16px",
-            background: "#7c3aed",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: "500",
-          }}
-        >
-          Download .md
-        </button>
-      );
-    }
-
-    function ThemeToggleButton({ theme, onToggle }) {
-      return (
-        <button
-          onClick={onToggle}
-          style={{
-            padding: "8px 16px",
-            background: theme === "light" ? "#333" : "#e5e7eb",
-            color: theme === "light" ? "white" : "black",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-            fontWeight: "500",
-            marginRight: "10px",
-          }}
-        >
-          {theme === "light" ? "Dark Mode" : "Light Mode"}
-        </button>
-      );
-    }
-
-    export default function App() {
-      const value = `# Welcome to Aksha-MD-Editor 🙏\n\nStart Writing Your Markdown Content Here...`;
-      const [markdown, setMarkdown] = useState(value);
-      const [theme, setTheme] = useState("light");
-
-      const handleToggleTheme = () => {
-        setTheme((prev) => (prev === "light" ? "dark" : "light"));
-      };
-
-      return (
-        <>
-          <div
-            style={{
-              height: "700px",
-              border: "1px solid #e5e7eb",
-              borderRadius: "8px",
-              overflow: "hidden",
-              marginBottom: "10px",
-            }}
-          >
-            <MarkdownEditor
-              value={markdown}
-              onChange={setMarkdown}
-              theme={theme}
-              height="700px"
-            />
+        <div style={{ display: "grid", gap: "12px" }}>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}>
+              Switch to {theme === "light" ? "Dark" : "Light"} Mode
+            </button>
+            <button onClick={handleDownload}>Download .md</button>
           </div>
 
-          <div style={{ marginBottom: "10px" }}>
-            <ThemeToggleButton theme={theme} onToggle={handleToggleTheme} />
-            <DownloadButton text={markdown} />
-          </div>
-        </>
+          <MarkdownEditor
+            value={markdown}
+            onChange={setMarkdown}
+            theme={theme}
+            height="650px"
+            enableAkshaDiagrams={true}
+            akshaDiagramsTheme="auto"
+          />
+        </div>
       );
     }
     ```
   </TabItem>
 
-  <TabItem value="live" label="🌍 Live Editor">
-    <section className={styles.demoSection}>
-      <div className="container">
-        <div className="container" style={{ marginTop: "1rem", border: "2px solid #B7B9BD", background: "linear-gradient(135deg, #FFE4E1, #E0FFFF, #F0FFF0, #FFFFE0)", borderRadius: "8px", padding: "1rem" }}>
-          <LiveAkshaEditor />
-        </div>
-      </div>
-    </section>
+  <TabItem value="live" label="Live Interactive Editor">
+    <BrowserOnly fallback={<div>Loading live editor...</div>}>
+      {() => <LiveAkshaEditor />}
+    </BrowserOnly>
   </TabItem>
 </Tabs>
-
-:::important CSS Import Required
-Don't forget to import the CSS file for proper styling!
-:::
-
 
 ---
 
 ## Key Props
 
 | Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `value` | `string` | - | Controlled value |
-| `onChange` | `(value: string) => void` | - | Change handler |
-| `theme` | `"light" \| "dark" \| "auto"` | `"auto"` | Theme mode |
-| `defaultViewMode` | `"edit" \| "preview" \| "split"` | `"split"` | Initial view |
-| `height` | `string` | `"600px"` | Editor height |
-| `onSave` | `(value: string) => void` | - | Save callback |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | `undefined` | Controlled Markdown content |
+| `onChange` | `(value: string) => void` | `undefined` | Immediate change callback |
+| `onDebouncedChange` | `(value: string) => void` | `undefined` | Debounced callback (300ms) |
+| `theme` | `"light" \| "dark" \| "auto"` | `"auto"` | Editor, toolbar, and preview theme |
+| `defaultViewMode` | `"edit" \| "preview" \| "split"` | `"split"` | Initial mode (`split` switches to `edit` on mobile `< 768px`) |
+| `height` | `string` | `"600px"` | Container height |
+| `enableAkshaDiagrams` | `boolean` | `true` | Enables ` ```ad ` highlighting, completions, linting & SVG preview |
+| `akshaDiagramsTheme` | `"auto" \| "default" \| "light" \| "dark" \| "blueprint" \| "paper"` | `"auto"` | Default theme for `ad` blocks without an explicit theme |
+| `onEditorReady` | `(instance: AkshaEditorInstance) => void` | `undefined` | Exposes editor view and imperative helpers |
+| `extensions` | `Extension[]` | `[]` | Additional editor extensions |
+| `onSave` | `(value: string) => void` | `undefined` | Triggered on `Ctrl+S` / `Cmd+S` |
 
 ---
-## View Modes
 
-The editor has three view modes:
+## Zero-Config Browser CDN (`unpkg` / `jsdelivr`)
 
-- **`edit`**: Editor only
-- **`preview`**: Preview only
-- **`split`**: Side-by-side (default)
+Just like `aksha-diagrams/auto`, **Aksha MD Editor v2** ships a self-contained browser bundle (`dist/auto.global.js` + `dist/auto.css`) that bundles React, KaTeX, syntax highlighting, and Aksha Diagrams so you can drop it into **any HTML page** without Vite, Webpack, or `esm.sh` dependency flags!
 
-```tsx
-<MarkdownEditor
-  value={markdown}
-  onChange={setMarkdown}
-  defaultViewMode="split" // or "edit" or "preview"
-/>
-```
----
-### Themes
+### Option A: Declarative HTML Auto-Mount
 
-Choose from light, dark, or auto (system preference) themes:
+Add `data-aksha-editor` (or `data-aksha-preview` for read-only rendering) to any `<div>`:
 
-```tsx
-<MarkdownEditor
-  value={markdown}
-  onChange={setMarkdown}
-  theme="auto" // or "light" or "dark"
-/>
-```
----
-
-## Installation via CDN
-
-You can use Aksha MD Editor directly in the browser without a build step (like Webpack or Vite). Because this library is built as an ES Module, you must use an ESM-friendly CDN (like `esm.sh`) to handle the React dependencies correctly.
-
-### Quick Start Example
-
-Create an `index.html` file and paste the following code. This setup includes the necessary CSS for the editor and KaTeX (for math support), and imports the library safely.
-
-```html
+````html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aksha MD Editor via CDN</title>
-  
-  <link rel="stylesheet" href="https://unpkg.com/aksha-md-editor@1.0.7/dist/styles.css">
-  
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  
-  <style>
-    body { font-family: sans-serif; padding: 20px; }
-    /* Set a fixed height for the editor container */
-    #editor-container { height: auto; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aksha MD Editor CDN Demo</title>
+  <link rel="stylesheet" href="https://unpkg.com/aksha-md-editor@2.0.0/dist/auto.css" />
 </head>
-<body>
+<body style="margin: 24px; font-family: system-ui, sans-serif;">
 
-  <div id="editor-container">Loading...</div>
+  <!-- Interactive Editor -->
+  <div
+    data-aksha-editor
+    data-theme="auto"
+    data-height="620px"
+    data-view-mode="split"
+  >
+    <script type="text/markdown">
+# Hello from unpkg CDN!
 
-  <script type="module">
-    // Import React and ReactDOM from esm.sh
-    import React from 'https://esm.sh/react@18.2.0';
-    import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+$$E = mc^2$$
 
-    // Import AkshaEditor
-    // Note: We use '?bundle' to prevent CSS import errors and '?deps' to link React versions
-    import AkshaEditor from 'https://esm.sh/aksha-md-editor@1.0.7?bundle&deps=react@18.2.0,react-dom@18.2.0';
+```ad center caption="Harmonic Oscillator"
+domain physics
+size 500 210
+wall(40, 35, 140, orientation="vertical")
+spring(from=[40, 105], to=[200, 105], coils=9, label="$k$")
+mass(200, 71, 84, 68, label="$m$")
+```
+    </script>
+  </div>
 
-    function App() {
-      const [content, setContent] = React.useState("# Hello Aksha!\n\nWrite markdown here.");
-
-      // Render the component
-      return React.createElement(AkshaEditor, {
-        value: content,
-        onChange: (newContent) => setContent(newContent),
-        height: "700px" // Set a fixed height for the editor
-      });
-    }
-
-    // Mount the app
-    const root = createRoot(document.getElementById('editor-container'));
-    root.render(React.createElement(App));
-  </script>
+  <script src="https://unpkg.com/aksha-md-editor@2.0.0/dist/auto.global.js"></script>
 </body>
 </html>
+````
+
+### Option B: Programmatic Global API (`window.AkshaMDEditor`)
+
+```html
+<div id="my-editor"></div>
+<script src="https://unpkg.com/aksha-md-editor@2.0.0/dist/auto.global.js"></script>
+<script>
+  const widget = window.AkshaMDEditor.mountEditor("#my-editor", {
+    defaultValue: "# Programmatic CDN Mount",
+    theme: "dark",
+    height: "600px",
+    onChange: (md) => console.log("Updated length:", md.length),
+  });
+
+  // Update props or unmount later:
+  // widget.update({ theme: "light" });
+  // widget.unmount();
+</script>
 ```
 
-### Key Implementation Details
+### Supported `data-*` Attributes
 
-  * **`type="module"`**: The `<script>` tag must include `type="module"` to support `import` statements in the browser.
-  * **The Import URL**: We use `esm.sh` with specific query parameters:
-      * `?bundle`: Forces the CDN to bundle internal assets, preventing "MIME type" errors with internal CSS imports.
-      * `?deps=react@...`: Ensures the editor uses the *exact same* React instance as your page, preventing "Invalid Hook Call" errors.
-  * **KaTeX CSS**: The editor relies on KaTeX for rendering math equations (e.g., $E=mc^2$). Browsers cannot import CSS files via JavaScript modules effectively, so you must include the KaTeX stylesheet manually in the `<head>` section.
+| Attribute | Target | Description |
+| :--- | :--- | :--- |
+| `data-aksha-editor` | Editor | Marks element for automatic editor mounting |
+| `data-aksha-preview` | Preview | Marks element for automatic read-only Markdown + Diagram rendering |
+| `data-theme` | Both | `"auto"`, `"light"`, or `"dark"` |
+| `data-height` | Editor | CSS height (e.g. `"600px"`) |
+| `data-view-mode` | Editor | `"edit"`, `"preview"`, or `"split"` |
+| `data-diagrams` | Both | Set `"false"` to disable `ad` diagram rendering |
+| `data-diagrams-theme` | Both | `"auto"`, `"light"`, `"dark"`, `"blueprint"`, or `"paper"` |
+| `data-value` | Both | Optional inline Markdown string (or place a `<script type="text/markdown">` inside) |
+
+---
+
+## Mobile Responsiveness
+
+Aksha MD Editor v2 is built for mobile screens out of the box:
+
+- **Native Touch Selection**: Smooth selection handles and virtual keyboard behavior on iOS Safari and Android Chrome.
+- **Responsive Toolbar**: Scrolls horizontally on narrow screens with touch-friendly button sizing.
+- **Smart View Mode**: `split` mode automatically falls back to `edit` on viewports narrower than `768px`, keeping `Edit` and `Preview` tabs clean and unobstructed.
+- **iOS Zoom Prevention**: Editor font sizing on mobile automatically scales cleanly to prevent unwanted viewport zoom on focus.

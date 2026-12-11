@@ -31,10 +31,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build aksha-md-editor
+        run: npm run build
+
       - name: Install docs-site dependencies
         run: |
           cd docs-site
-          npm ci
+          npm install
 
       - name: Build Docusaurus site
         run: |

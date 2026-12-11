@@ -27,5 +27,25 @@ describe("EditorTabs", () => {
     fireEvent.click(screen.getByLabelText("Enter fullscreen"));
     expect(handleToggle).toHaveBeenCalledTimes(1);
   });
-});
 
+  test("renders auto-scroll and TOC toggles", () => {
+    const toggleAuto = jest.fn();
+    const toggleSidebar = jest.fn();
+    render(
+      <EditorTabs
+        viewMode="split"
+        onViewModeChange={() => {}}
+        autoScroll={true}
+        onToggleAutoScroll={toggleAuto}
+        showSidebar={false}
+        onToggleSidebar={toggleSidebar}
+      />
+    );
+
+    fireEvent.click(screen.getByLabelText("Toggle Auto Scroll"));
+    expect(toggleAuto).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByLabelText("Show Table of Contents"));
+    expect(toggleSidebar).toHaveBeenCalledTimes(1);
+  });
+});
