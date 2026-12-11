@@ -1,333 +1,198 @@
 ---
-sidebar_position: 3
+sidebar_position: 5
+description: Complete API reference for Aksha MD Editor v2 — MarkdownEditor, Editor, Preview, EditorTabs, AkshaEditorInstance, browser CDN auto API, and Aksha Diagrams utilities.
+keywords: [aksha-md-editor api, MarkdownEditorProps, AkshaEditorInstance, aksha-diagrams api, browser cdn]
 ---
 
 # API Reference
 
-Complete API documentation for aksha-md-editor components and utilities.
+Complete TypeScript, React, and Browser CDN API documentation for **aksha-md-editor v2**.
 
-## MarkdownEditor
+---
 
-The main component that provides a complete markdown editing experience.
+## `MarkdownEditor`
 
-### Props
+The main full-featured component combining `EditorTabs`, `Editor`, resizable split pane, and `Preview`.
+
+### Props (`MarkdownEditorProps`)
 
 | Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `value` | `string` | `undefined` | Controlled value of the editor |
-| `defaultValue` | `string` | `'# Hello, Markdown!\n\nStart typing...'` | Default value for uncontrolled mode |
-| `onChange` | `(value: string) => void` | `undefined` | Callback fired when content changes |
-| `defaultViewMode` | `'edit' \| 'preview' \| 'split'` | `'split'` | Initial view mode |
-| `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Editor theme |
-| `height` | `string` | `'600px'` | Editor height |
-| `className` | `string` | `undefined` | Additional CSS class |
-| `placeholder` | `string` | `'Start typing...'` | Placeholder text |
-| `readOnly` | `boolean` | `false` | Makes editor read-only |
-| `showLineNumbers` | `boolean` | `true` | Show line numbers in editor |
-| `enableToolbar` | `boolean` | `true` | Show formatting toolbar |
-| `toolbarGroups` | `ToolbarGroup[]` | All groups | Toolbar items to display |
-| `wordWrap` | `'on' \| 'off' \| 'wordWrapColumn'` | `'on'` | Word wrap setting |
-| `fontSize` | `number` | `14` | Editor font size |
-| `minimap` | `boolean` | `false` | Show minimap |
-| `performanceMode` | `boolean` | `false` | Enable performance optimizations |
-| `onSave` | `(value: string) => void` | `undefined` | Called on Ctrl+S / Cmd+S |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | `undefined` | Controlled Markdown content |
+| `defaultValue` | `string` | Built-in Aksha Docs guide | Initial content for uncontrolled mode |
+| `onChange` | `(value: string) => void` | `undefined` | Callback fired immediately on edit |
+| `onDebouncedChange` | `(value: string) => void` | `undefined` | Debounced callback fired 300ms after typing stops |
+| `defaultViewMode` | `'edit' \| 'preview' \| 'split'` | `'split'` | Initial view mode (`'split'` automatically uses `'edit'` on mobile `< 768px`) |
+| `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Color theme for editor, shadcn toolbar, and preview |
+| `height` | `string` | `'600px'` | CSS height of the editor container |
+| `className` | `string` | `''` | Additional CSS class name |
+| `placeholder` | `string` | `'Start writing...'` | Placeholder text when document is empty |
+| `readOnly` | `boolean` | `false` | Disables editing |
+| `showLineNumbers` | `boolean` | `true` | Shows line numbers gutter |
+| `enableToolbar` | `boolean` | `true` | Shows the shadcn/ui formatting toolbar |
+| `toolbarGroups` | `ToolbarGroup[]` | All groups | Subset of `'undo-redo' \| 'formatting' \| 'lists' \| 'insert' \| 'diagrams'` |
+| `wordWrap` | `'on' \| 'off' \| 'wordWrapColumn'` | `'on'` | Controls line wrapping (`'off'` disables wrapping) |
+| `fontSize` | `number` | `14` | Base editor font size in pixels |
+| `minimap` | `boolean` | `false` | *Deprecated*: No-op kept for v1 compatibility |
+| `performanceMode` | `boolean` | `false` | Disables active-line decorations and live `ad` linting for huge docs |
+| `onSave` | `(value: string) => void` | `undefined` | Triggered on `Ctrl+S` / `Cmd+S` |
+| `enableFullscreen` | `boolean` | `true` | Shows fullscreen toggle button in `EditorTabs` |
+| `enableResize` | `boolean` | `true` | Allows dragging split divider in `split` mode |
+| `enableAkshaDiagrams` | `boolean` | `true` | Enables `ad` syntax highlighting, completions, linting, mini-preview gallery, and SVG preview |
+| `akshaDiagramsTheme` | `AkshaDiagramTheme` | `'auto'` | Default theme for `ad` blocks when not explicitly set inside the block |
+| `extensions` | `Extension[]` | `[]` | Additional editor extensions to compose |
+| `onEditorReady` | `(instance: AkshaEditorInstance) => void` | `undefined` | Called on mount with imperative editor helpers |
 
-### Example
+---
 
-```tsx
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css'; // Required: Import CSS for styling
+## `Editor`
 
-function App() {
-  const [markdown, setMarkdown] = useState('# Hello World');
+Standalone editor component with the **shadcn/ui** formatting toolbar, custom color pickers, right-click selection toolbar, styled banners/tables, and `aksha-diagrams` language intelligence.
 
-  return (
-    <MarkdownEditor
-      value={markdown}
-      onChange={setMarkdown}
-      defaultViewMode="split"
-      theme="auto"
-      height="500px"
-      enableToolbar={true}
-    />
-  );
+### Props (`EditorProps`)
+
+Accepts all editor-specific props from `MarkdownEditorProps` plus:
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | Required | Markdown document string |
+| `onChange` | `(value: string) => void` | Required | Change handler |
+| `onScrollChange` | `(ratio: number) => void` | `undefined` | Emits normalized scroll ratio `0..1` for scroll sync |
+| `enableAkshaDiagrams` | `boolean` | `true` | Enables `ad` highlighting, completions, linting & visual gallery |
+| `extensions` | `Extension[]` | `[]` | Extra editor extensions |
+| `onEditorReady` | `(instance: AkshaEditorInstance) => void` | `undefined` | Imperative handle callback |
+
+### Toolbar Enhancements in v2
+
+- **Text Color & Highlight Pickers**: Interactive spectrum + hex input (`react-colorful`), local custom color saving (`localStorage`), recent swatches, and **Active selection mode** (`Checkbox` — off by default, only wraps text on mouse selection when checked).
+- **Right-Click Selection Toolbar**: Right-clicking selected text opens a floating toolbar with Bold, Italic, Underline, Strikethrough, Inline Code, Link, Clear Formatting, Highlight dots, and Text Color dots.
+- **Headings Menu**: Includes Markdown `H1`–`H6`, Styled Header Banners (`Level 1–4`), and 7 Callout Boxes (`Core Idea`, `Definition`, `Key Points`, `Exam Tip`, `Common Mistake`, `Remember`, `Technical Note`).
+- **Tables Menu**: Includes quick `2×2`..`6×6` Markdown grid and Styled HTML Table presets (`Blue Header Striped`, `Violet Comparison`, `Emerald Matrix`).
+- **Diagrams Gallery**: Searchable, domain-filtered gallery of 47+ `aksha-diagrams` templates with live mini SVG previews.
+
+---
+
+## `AkshaEditorInstance` (New in v2)
+
+Imperative handle returned via `onEditorReady`:
+
+```typescript
+interface AkshaEditorInstance {
+  /** Underlying editor view instance */
+  view: EditorView | null;
+  /** Focus the editor */
+  focus: () => void;
+  /** Read current document text */
+  getValue: () => string;
+  /** Replace document text while preserving valid cursor offset */
+  setValue: (next: string) => void;
+  /** Insert text at the current cursor/selection */
+  insertText: (text: string) => void;
+  /** Wrap current selection with prefix and suffix */
+  wrapSelection: (prefix: string, suffix: string) => void;
+  /** Open the find & replace panel */
+  openSearch: () => void;
 }
 ```
 
-## Editor
+---
 
-The Monaco-based code editor component with markdown toolbar.
+## `Preview`
 
-### Props
+Renders Markdown to HTML with bundled `highlight.js` dark/light styles, KaTeX math (inline `$...$` and centered display `$$...$$`), **Aksha Diagrams (` ```ad `)**, Mermaid, Apache ECharts, blue interactive checkboxes, and an optional Table of Contents sidebar.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `value` | `string` | `''` | Editor content |
-| `onChange` | `(value: string) => void` | Required | Content change callback |
-| `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Editor theme |
-| `height` | `string` | `'100%'` | Editor height |
-| `showLineNumbers` | `boolean` | `true` | Show line numbers |
-| `wordWrap` | `'on' \| 'off' \| 'wordWrapColumn'` | `'on'` | Word wrap setting |
-| `fontSize` | `number` | `14` | Font size |
-| `minimap` | `boolean` | `false` | Show minimap |
-| `readOnly` | `boolean` | `false` | Read-only mode |
-| `placeholder` | `string` | `undefined` | Placeholder text |
-| `enableToolbar` | `boolean` | `true` | Show toolbar |
-| `performanceMode` | `boolean` | `false` | Performance mode |
-| `onSave` | `(value: string) => void` | `undefined` | Save callback |
-
-### Toolbar Actions
-
-- **Bold** (Ctrl+B): Wraps selection with `**text**`
-- **Italic** (Ctrl+I): Wraps selection with `*text*`
-- **Code** (Ctrl+`): Wraps selection with `` `code` ``
-- **Link** (Ctrl+K): Inserts `[text](url)`
-- **Image**: Inserts `![alt](url)`
-- **Ordered List**: Inserts numbered list
-- **Unordered List**: Inserts bullet list
-- **Undo** (Ctrl+Z): Undo last change
-- **Redo** (Ctrl+Y): Redo last undone change
-
-## Preview
-
-Markdown preview component with syntax highlighting and math support.
-
-### Props
+### Props (`PreviewProps`)
 
 | Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `content` | `string` | Required | Markdown content to render |
-| `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Preview theme |
-| `className` | `string` | `undefined` | Additional CSS class |
+| :--- | :--- | :--- | :--- |
+| `content` | `string` | Required | Markdown source string |
+| `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Preview color mode |
+| `className` | `string` | `''` | Additional CSS class |
+| `onScrollContainerRef` | `(el: HTMLDivElement \| null) => void` | `undefined` | Receives scrollable container DOM ref |
+| `showSidebar` | `boolean` | `false` | Displays Table of Contents sidebar |
+| `onToggleSidebar` | `() => void` | `undefined` | Toggles TOC sidebar |
+| `onContentChange` | `(newContent: string) => void` | `undefined` | Fired when user toggles a task checkbox in Preview |
+| `enableAkshaDiagrams` | `boolean` | `true` | Renders ` ```ad ` fenced blocks into vector SVGs |
+| `akshaDiagramsTheme` | `AkshaDiagramTheme` | `'auto'` | Default theme for `ad` blocks (`'auto'` follows editor theme) |
 
-### Supported Features
+---
 
-- **GitHub Flavored Markdown (GFM)**: Tables, task lists, strikethrough, autolinks
-- **Math Equations**: LaTeX syntax with KaTeX (inline `$...$` and block `$$...$$`)
-- **Syntax Highlighting**: Code blocks with language detection
-- **Autolinks**: Automatically converts URLs to links
+## Browser CDN / Auto API (`aksha-md-editor/auto`)
 
-### Example
+For plain HTML / CDN usage via `<script src="https://unpkg.com/aksha-md-editor/dist/auto.global.js"></script>` (or `import { mountEditor, mountPreview, renderAll } from 'aksha-md-editor/auto'`):
 
-```tsx
-import { Preview } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css'; // Required: Import CSS for styling
+| Export | Signature | Description |
+| :--- | :--- | :--- |
+| `mountEditor` | `(target: string \| HTMLElement, props?: MarkdownEditorProps) => MountedWidget \| null` | Mounts an interactive `MarkdownEditor` with `.update()` and `.unmount()` |
+| `mountPreview` | `(target: string \| HTMLElement, props: PreviewProps) => MountedWidget \| null` | Mounts a standalone `Preview` with `.update()` and `.unmount()` |
+| `renderAll` | `(root?: Document \| HTMLElement) => void` | Auto-mounts all `[data-aksha-editor]` and `[data-aksha-preview]` elements |
 
-function MarkdownPreview() {
-  const markdown = `
-# Math Example
+---
 
-Inline math: $E = mc^2$
+## Aksha Diagrams & Editor Exports (New in v2)
 
-Block math:
-$$
-\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}
-$$
-  `;
+| Export | Kind | Description |
+| :--- | :--- | :--- |
+| `akshaDiagramsStreamLanguage` | `StreamLanguage` | Tokenizer for `ad` diagram scripts |
+| `akshaDiagramsCodeLanguage` | `LanguageDescription` | Fenced block language descriptor for `ad`, `aksha-diagram`, `aksha-diagrams` |
+| `akshaDiagramsCompletionSource` | `CompletionSource` | Context-aware autocomplete inside ` ```ad ` fences |
+| `lintAkshaDiagramsInMarkdown` | `(view: EditorView) => Diagnostic[]` | Live validator mapping `validateDiagram` errors to editor diagnostics |
+| `AD_DIAGRAM_TEMPLATES` | `AkshaDiagramTemplate[]` | 47 curated templates across Physics, Math, Chemistry, Biology, Arch, Data, Geology |
+| `getAkshaEditorTheme` | `(theme: 'light' \| 'dark', fontSize: number) => Extension` | Custom light & dark editor theme + syntax highlighting |
 
-  return <Preview content={markdown} theme="light" />;
-}
-```
+---
 
-## EditorTabs
+## Hooks & Types
 
-View mode switcher component.
-
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `viewMode` | `'edit' \| 'preview' \| 'split'` | Required | Current view mode |
-| `onViewModeChange` | `(mode: ViewMode) => void` | Required | View mode change callback |
-| `isFullscreen` | `boolean` | `false` | Fullscreen state |
-| `onFullscreenToggle` | `() => void` | `undefined` | Fullscreen toggle callback |
-
-## Hooks
-
-### useTheme
-
-Custom hook for theme management with system preference detection.
-
-```tsx
-import { useTheme } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css'; // Required: Import CSS for styling
-
-function MyComponent() {
-  const { theme, resolvedTheme, setTheme } = useTheme();
-
-  return (
-    <button onClick={() => setTheme('dark')}>
-      Current theme: {resolvedTheme}
-    </button>
-  );
-}
-```
-
-**Returns:**
-- `theme`: Current theme setting (`'auto' | 'light' | 'dark'`)
-- `resolvedTheme`: Actual theme in use (`'light' | 'dark'`)
-- `setTheme`: Function to change theme
-
-### useDebounce
-
-Custom hook for debouncing values.
-
-```tsx
-import { useState, useEffect } from 'react';
-import { useDebounce } from 'aksha-md-editor';
-
-function SearchComponent() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearch = useDebounce(searchTerm, 300);
-
-  useEffect(() => {
-    // API call with debouncedSearch
-  }, [debouncedSearch]);
-
-  return <input onChange={(e) => setSearchTerm(e.target.value)} />;
-}
-```
-
-## Types
-
-### ViewMode
+- `useTheme(initial?: ThemeMode)` — Manages `'auto' | 'light' | 'dark'` theme state with system preference detection.
+- `useDebounce<T>(value: T, delay?: number)` — Debounces fast-changing values.
 
 ```typescript
-type ViewMode = 'edit' | 'preview' | 'split';
+export type ViewMode = "edit" | "preview" | "split";
+export type ThemeMode = "auto" | "light" | "dark";
+export type WordWrap = "on" | "off" | "wordWrapColumn";
+export type ToolbarGroup = "undo-redo" | "formatting" | "lists" | "insert" | "diagrams";
+export type AkshaDiagramTheme = "auto" | "default" | "light" | "dark" | "blueprint" | "paper";
 ```
 
-### ThemeMode
+---
 
-```typescript
-type ThemeMode = 'auto' | 'light' | 'dark';
-```
+## Styling & CSS Custom Properties
 
-### WordWrap
-
-```typescript
-type WordWrap = 'on' | 'off' | 'wordWrapColumn';
-```
-
-### ToolbarGroup
-
-```typescript
-type ToolbarGroup = 'undo-redo' | 'formatting' | 'lists' | 'insert';
-```
-
-## Styling
-
-The library includes pre-built styles for markdown rendering:
+Import the stylesheet once:
 
 ```tsx
-import 'aksha-md-editor/styles.css';
+import "aksha-md-editor/styles.css";
 ```
 
-### Custom Styling
-
-You can override styles using CSS custom properties:
+Override shadcn-compatible CSS tokens on `.aksha-editor-root` or `:root`:
 
 ```css
-.markdown-editor {
-  --editor-bg: #ffffff;
-  --editor-text: #000000;
-  --editor-border: #e5e7eb;
-  --editor-toolbar-bg: #f9fafb;
-}
-
-.markdown-editor.dark {
-  --editor-bg: #1f2937;
-  --editor-text: #f9fafb;
-  --editor-border: #374151;
-  --editor-toolbar-bg: #111827;
+.aksha-editor-root {
+  --aksha-primary: #4f46e5;
+  --aksha-bg: #fdfdff;
+  --aksha-border: #e2e8f0;
+  --aksha-radius: 0.75rem;
 }
 ```
+
+---
 
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
-|----------|--------|
-| `Ctrl/Cmd + B` | Bold |
-| `Ctrl/Cmd + I` | Italic |
+| :--- | :--- |
+| `Ctrl/Cmd + B` | Bold (`**text**`) |
+| `Ctrl/Cmd + I` | Italic (`*text*`) |
+| `Ctrl/Cmd + U` | Underline (`<u>text</u>`) |
+| `Ctrl/Cmd + Shift + X` | Strikethrough (`~~text~~`) |
+| `Ctrl/Cmd + `` ` `` | Inline Code |
+| `Ctrl/Cmd + Shift + K` | Code Block |
 | `Ctrl/Cmd + K` | Insert Link |
-| `Ctrl/Cmd` + ` | Inline Code |
-| `Ctrl/Cmd + S` | Save (triggers onSave) |
-| `Ctrl/Cmd + Z` | Undo |
-| `Ctrl/Cmd + Y` | Redo |
-| `Ctrl/Cmd + /` | Toggle Comment |
-
-
-## Performance Tips
-
-1. **Use performanceMode**: For documents > 10,000 lines
-2. **Disable minimap**: Reduces memory usage
-3. **Debounce onChange**: Already implemented (300ms)
-4. **Use controlled mode sparingly**: For large documents, consider uncontrolled mode
-
-----
-
-## Installation via CDN
-
-You can use Aksha MD Editor directly in the browser without a build step (like Webpack or Vite). Because this library is built as an ES Module, you must use an ESM-friendly CDN (like `esm.sh`) to handle the React dependencies correctly.
-
-### Quick Start Example
-
-Create an `index.html` file and paste the following code. This setup includes the necessary CSS for the editor and KaTeX (for math support), and imports the library safely.
-
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aksha MD Editor via CDN</title>
-  
-  <link rel="stylesheet" href="https://unpkg.com/aksha-md-editor@1.0.7/dist/styles.css">
-  
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  
-  <style>
-    body { font-family: sans-serif; padding: 20px; }
-    /* Set a fixed height for the editor container */
-    #editor-container { height: auto; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; }
-  </style>
-</head>
-<body>
-
-  <div id="editor-container">Loading...</div>
-
-  <script type="module">
-    // Import React and ReactDOM from esm.sh
-    import React from 'https://esm.sh/react@18.2.0';
-    import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
-
-    // Import AkshaEditor
-    // Note: We use '?bundle' to prevent CSS import errors and '?deps' to link React versions
-    import AkshaEditor from 'https://esm.sh/aksha-md-editor@1.0.7?bundle&deps=react@18.2.0,react-dom@18.2.0';
-
-    function App() {
-      const [content, setContent] = React.useState("# Hello Aksha!\n\nWrite markdown here.");
-
-      // Render the component
-      return React.createElement(AkshaEditor, {
-        value: content,
-        onChange: (newContent) => setContent(newContent),
-        height: "700px" // Set a fixed height for the editor
-      });
-    }
-
-    // Mount the app
-    const root = createRoot(document.getElementById('editor-container'));
-    root.render(React.createElement(App));
-  </script>
-</body>
-</html>
-```
-
-### Key Implementation Details
-
-  * **`type="module"`**: The `<script>` tag must include `type="module"` to support `import` statements in the browser.
-  * **The Import URL**: We use `esm.sh` with specific query parameters:
-      * `?bundle`: Forces the CDN to bundle internal assets, preventing "MIME type" errors with internal CSS imports.
-      * `?deps=react@...`: Ensures the editor uses the *exact same* React instance as your page, preventing "Invalid Hook Call" errors.
-  * **KaTeX CSS**: The editor relies on KaTeX for rendering math equations (e.g., $E=mc^2$). Browsers cannot import CSS files via JavaScript modules effectively, so you must include the KaTeX stylesheet manually in the `<head>` section.
+| `Ctrl/Cmd + Shift + I` | Insert Image |
+| `Ctrl/Cmd + Shift + Q` | Blockquote |
+| `Ctrl/Cmd + D` | Duplicate Line |
+| `Ctrl/Cmd + F` | Find & Replace |
+| `Ctrl/Cmd + S` | Save (calls `onSave`) |
+| `Ctrl/Cmd + Space` | Autocomplete (including inside ```` ```ad ```` blocks) |
+| `Ctrl/Cmd + Z` / `Y` | Undo / Redo |

@@ -1,58 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useColorMode } from "@docusaurus/theme-common";
 import { MarkdownEditor } from "aksha-md-editor";
 import "aksha-md-editor/styles.css";
+import { Download, Moon, Sun, Sparkles, Atom, Calculator } from "lucide-react";
 
-function DownloadButton({ text }) {
-  const handleDownload = () => {
-    const blob = new Blob([text], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "document.md";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
-    <button
-      onClick={handleDownload}
-      style={{
-        padding: "8px 16px",
-        background: "#7c3aed",
-        color: "white",
-        border: "none",
-        borderRadius: "6px",
-        cursor: "pointer",
-        fontWeight: "500",
-      }}
-    >
-      Download .md
-    </button>
-  );
-}
-
-function ThemeToggleButton({ theme, onToggle }) {
-  return (
-    <button
-      onClick={onToggle}
-      style={{
-        padding: "8px 16px",
-        background: theme === "light" ? "#333" : "#e5e7eb",
-        color: theme === "light" ? "white" : "black",
-        border: "1px solid #ccc",
-        borderRadius: "6px",
-        cursor: "pointer",
-        fontWeight: "500",
-        marginRight: "10px",
-      }}
-    >
-      {theme === "light" ? "Dark Mode" : "Light Mode"}
-    </button>
-  );
-}
-
-function LiveAkshaEditor() {
-  const value = `<div style="background:#0a6df7; color:white; padding:12px 18px; border-radius:8px; font-size:22px; text-align:center;">
+const MODULE_GUIDE_MARKDOWN = `<div style="background:#0a6df7; color:white; padding:12px 18px; border-radius:8px; font-size:22px; text-align:center;">
 <b>AKSHA DOCS</b><br/>
 <span style="font-size:14px;">COMPLETE FEATURE GUIDE | MARKDOWN + ADVANCED STYLING </span>
 </div>
@@ -357,10 +309,12 @@ $$A = P\\left(1 + \\frac{r}{n}\\right)^{nt}$$
 ---
 
 <div style="background:#1E3A8A; color:white; padding:10px 16px; border-radius:6px; font-size:18px; margin-top:24px;">
-<b>MODULE V</b> &nbsp;|&nbsp; Diagrams with Mermaid
+<b>MODULE V</b> &nbsp;|&nbsp; Diagrams with Mermaid &amp; Aksha Diagrams
 </div>
 
-A diagram is written as text inside a code block marked \`mermaid\`, and Aksha Doc draws it for you. Here is a decision flowchart:
+A diagram is written as text inside a code block marked \`mermaid\` or \`ad\`, and Aksha Doc draws it for you. Here is a decision flowchart:
+
+<br/>
 
 \`\`\`mermaid
 flowchart TD
@@ -369,8 +323,22 @@ flowchart TD
   B -- No  --> D[Skip]
 \`\`\`
 
+<br/>
+
+And here is a publication-quality vector SVG using \`aksha-diagrams\`:
+
+\`\`\`ad center caption="Figure 1: Mass-spring harmonic oscillator"
+domain physics
+size 520 220
+
+wall(40, 35, 150, orientation="vertical")
+spring(from=[40, 110], to=[210, 110], coils=9, label="$k$")
+mass(210, 76, 86, 68, label="$m$")
+vector([296, 110], [430, 110], label="$F = -kx$", color="#ef4444")
+\`\`\`
+
 <div style="background:#F0FDFA; border-left:5px solid #14B8A6; padding:8px 14px; margin-top:8px;">
-<b>EXAMPLE:</b> Use <code>flowchart TD</code> for top-to-bottom and <code>flowchart LR</code> for left-to-right. Use <code>[text]</code> for a box and <code>{text}</code> for a decision diamond.
+<b>EXAMPLE:</b> Use <code>flowchart TD</code> for top-to-bottom and <code>flowchart LR</code> for left-to-right. Use <code>\`\`\`ad</code> blocks for Physics, Chemistry, Math, Biology, Architecture, Data Viz, and Geology!
 </div>
 
 ---
@@ -558,37 +526,228 @@ Made with ❤️ by <b style="color:#9516FF;">Akash Halder</b>
 
 </div>
 `;
-  const [markdown, setMarkdown] = useState(value);
-  const [theme, setTheme] = useState("light");
 
-  const handleToggleTheme = () => {
-    setTheme(prev => (prev === "light" ? "dark" : "light"));
+const PRESETS = {
+  showcase: {
+    label: "Complete Feature Guide",
+    icon: Sparkles,
+    content: MODULE_GUIDE_MARKDOWN,
+  },
+  diagrams: {
+    label: "Aksha Diagrams",
+    icon: Atom,
+    content: `# Aksha Diagrams Showcase
+
+Click **Diagrams** in the toolbar to browse 47+ vector diagrams with live mini SVG previews across 7 domains!
+
+## 1. Software Architecture
+
+\`\`\`ad center caption="Microservices Request Flow"
+domain arch
+direction RIGHT
+size 560 220
+
+node("client", "Web Client", type="client")
+node("gw", "API Gateway", type="gateway", sublabel="Rate Limit & JWT")
+node("db", "PostgreSQL", type="database")
+edge("client", "gw", label="HTTPS")
+edge("gw", "db", label="SQL", style="dashed")
+\`\`\`
+
+## 2. Organic Chemistry
+
+\`\`\`ad left width="48%" caption="Aspirin Structure"
+domain chem
+size 420 220
+
+molecule("CC(=O)Oc1ccccc1C(=O)O", x=210, y=110, scale=0.9, label="Aspirin")
+\`\`\`
+
+Newspaper-style text wrapping works right inside Markdown! On mobile screens, floated figures automatically stack cleanly for comfortable reading.
+
+## 3. Data Visualization
+
+\`\`\`ad center caption="Quarterly Metrics"
+domain data
+size 520 240
+
+series("Revenue", [42, 58, 65, 84])
+series("Costs", [28, 34, 39, 45])
+barChart(categories=["Q1", "Q2", "Q3", "Q4"], title="Quarterly Growth", yLabel="Index")
+\`\`\`
+`,
+  },
+  math: {
+    label: "Math & Tables",
+    icon: Calculator,
+    content: `# Technical Notes & Mathematics
+
+## Calculus & Physics
+
+The wave equation in one spatial dimension:
+
+$$\\frac{\\partial^2 u}{\\partial t^2} = c^2 \\frac{\\partial^2 u}{\\partial x^2}$$
+
+$$\\int_{-\\infty}^{\\infty} e^{-x^2} \\, dx = \\sqrt{\\pi}$$
+
+\`\`\`ad center caption="Damped Sine Wave"
+domain math
+size 520 250
+
+axes(x=[-4, 4], y=[-2, 2], grid=true, xLabel="$x$", yLabel="$y$")
+plot("sin(x) * exp(-0.2*x)", label="$e^{-0.2x}\\\\sin x$", color="#4f46e5")
+\`\`\`
+`,
+  },
+};
+
+export default function LiveAkshaEditor() {
+  const { colorMode, setColorMode } = useColorMode();
+  const [activePreset, setActivePreset] = useState("showcase");
+  const [markdown, setMarkdown] = useState(PRESETS.showcase.content);
+  const [isMobile, setIsMobile] = useState(false);
+
+  const theme = colorMode === "dark" ? "dark" : "light";
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const handleSelectPreset = (key) => {
+    setActivePreset(key);
+    setMarkdown(PRESETS[key].content);
+  };
+
+  const handleDownload = () => {
+    const blob = new Blob([markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `aksha-${activePreset}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <>
+    <div style={{ width: "100%" }}>
       <div
         style={{
-          height: "700px",
-          borderRadius: "8px",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+          marginBottom: "12px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "8px",
+            alignItems: "center",
+          }}
+        >
+          {Object.entries(PRESETS).map(([key, item]) => {
+            const Icon = item.icon;
+            const active = activePreset === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleSelectPreset(key)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "7px 13px",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  border: active
+                    ? "1px solid #4f46e5"
+                    : "1px solid rgba(148, 163, 184, 0.35)",
+                  background: active
+                    ? "linear-gradient(135deg, #4f46e5, #6366f1)"
+                    : "rgba(148, 163, 184, 0.08)",
+                  color: active ? "#ffffff" : "inherit",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                <Icon size={14} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <button
+            type="button"
+            onClick={() =>
+              setColorMode(colorMode === "dark" ? "light" : "dark")
+            }
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "7px 13px",
+              borderRadius: "8px",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor: "pointer",
+              border: "1px solid rgba(148, 163, 184, 0.35)",
+              background: theme === "dark" ? "#0f1523" : "#f8fafc",
+              color: theme === "dark" ? "#f1f5f9" : "#0f172a",
+            }}
+          >
+            {theme === "light" ? <Moon size={14} /> : <Sun size={14} />}
+            <span>{theme === "light" ? "Dark Mode" : "Light Mode"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "7px 14px",
+              borderRadius: "8px",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor: "pointer",
+              border: "none",
+              background: "#4f46e5",
+              color: "#ffffff",
+            }}
+          >
+            <Download size={14} />
+            <span>Download .md</span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        style={{
+          height: isMobile ? "520px" : "680px",
+          borderRadius: "12px",
           overflow: "hidden",
-          marginBottom: "10px",
+          boxShadow: "0 20px 50px -12px rgba(0, 0, 0, 0.25)",
         }}
       >
         <MarkdownEditor
           value={markdown}
           onChange={setMarkdown}
           theme={theme}
-          height="700px"
+          height={isMobile ? "520px" : "680px"}
+          defaultViewMode={isMobile ? "edit" : "split"}
         />
       </div>
-
-      <div style={{ marginTop: "20px" }}>
-        <ThemeToggleButton theme={theme} onToggle={handleToggleTheme} />
-        <DownloadButton text={markdown} />
-      </div>
-    </>
+    </div>
   );
 }
-
-export default LiveAkshaEditor;

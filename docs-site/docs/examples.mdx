@@ -1,400 +1,134 @@
 ---
 sidebar_position: 4
+description: Real-world React examples for Aksha MD Editor v2 — Aksha Diagrams, imperative editor control, custom extensions, KaTeX math, and read-only viewers.
+keywords: [aksha-md-editor examples, react markdown editor demo, aksha diagrams react]
 ---
 
 # Examples & Use Cases
 
-Explore real-world examples and use cases for Aksha MD Editor with interactive code examples.
+Explore practical patterns for **Aksha MD Editor v2** with shadcn/ui controls, custom color pickers, right-click selection tools, and Aksha Diagrams.
 
-## Basic Editor
-
-A simple markdown editor with default settings:
+## 1. Interactive Live Editor
 
 ```tsx live
 function App() {
-  
   const [markdown, setMarkdown] = React.useState(
-    "# Welcome to Aksha MD Editor\n\nThis is a powerful markdown editor."
+    "# Welcome to Aksha MD Editor v2\n\nRight-click any selected text for the quick formatting bar, or edit the diagram:\n\n```ad center caption=\"Harmonic Oscillator\"\ndomain physics\nsize 480 200\nwall(40, 35, 130, orientation=\"vertical\")\nspring(from=[40, 100], to=[190, 100], coils=8, label=\"$k$\")\nmass(190, 70, 76, 60, label=\"$m$\")\n```"
   );
 
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
-      <MarkdownEditor
-        value={markdown}
-        onChange={setMarkdown}
-        theme="light"
-        height="500px"
-      />
-    </div>
-  );
-}
-```
-
-
----
-
-## Styled Custom Editor
-
-Customize the editor with your own styling:
-
-```tsx {8-30,35}
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function StyledEditor() {
-  const [content, setContent] = useState("# Custom Styled Editor\n\nThis editor has custom styling applied.\n\n## Custom Features\n\n- Custom height\n- Custom theme\n- Custom view mode");
-
-  return (
-    <div style={{ 
-      padding: '20px', 
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      borderRadius: '12px',
-      boxShadow: '0 10px 25px rgba(0,0,0,0.1)'
-    }}>
-      <div style={{ 
-        background: 'white', 
-        borderRadius: '8px', 
-        overflow: 'hidden',
-        boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-      }}>
-        <MarkdownEditor
-          value={content}
-          onChange={setContent}
-          theme="light"
-          height="400px"
-          defaultViewMode="split"
-        />
-      </div>
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <StyledEditor/>
+    <MarkdownEditor
+      value={markdown}
+      onChange={setMarkdown}
+      theme="light"
+      height="500px"
+      enableAkshaDiagrams={true}
+    />
   );
 }
 ```
 
 ---
 
-## Example via CDN
+## 2. Aksha Diagrams + Theme Control
 
-You can use Aksha MD Editor directly in the browser without a build step (like Webpack or Vite). Because this library is built as an ES Module, you must use an ESM-friendly CDN (like `esm.sh`) to handle the React dependencies correctly.
+Force a `blueprint` or `paper` style on all diagrams unless overridden inside the block, or use `"auto"` to match dark/light mode:
 
-Create an `index.html` file and paste the following code. This setup includes the necessary CSS for the editor and KaTeX (for math support), and imports the library safely.
+```tsx
+import { useState } from "react";
+import { MarkdownEditor } from "aksha-md-editor";
+import "aksha-md-editor/styles.css";
 
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aksha MD Editor via CDN</title>
-  
-  <link rel="stylesheet" href="https://unpkg.com/aksha-md-editor@1.0.7/dist/styles.css">
-  
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  
-  <style>
-    body { font-family: sans-serif; padding: 20px; }
-    /* Set a fixed height for the editor container */
-    #editor-container { height: auto; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; }
-  </style>
-</head>
-<body>
+export default function ScientificNotebook() {
+  const [notes, setNotes] = useState(`# Organic Chemistry Notes
 
-  <div id="editor-container">Loading...</div>
+\`\`\`ad center caption="Aspirin Synthesis"
+domain chem
+size 480 220
 
-  <script type="module">
-    // Import React and ReactDOM from esm.sh
-    import React from 'https://esm.sh/react@18.2.0';
-    import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+molecule("CC(=O)Oc1ccccc1C(=O)O", x=240, y=110, scale=0.9, label="Aspirin")
+\`\`\`
+`);
 
-    // Import AkshaEditor
-    // Note: We use '?bundle' to prevent CSS import errors and '?deps' to link React versions
-    import AkshaEditor from 'https://esm.sh/aksha-md-editor@1.0.7?bundle&deps=react@18.2.0,react-dom@18.2.0';
+  return (
+    <MarkdownEditor
+      value={notes}
+      onChange={setNotes}
+      theme="dark"
+      akshaDiagramsTheme="blueprint"
+      height="600px"
+    />
+  );
+}
+```
 
-    function App() {
-      const [content, setContent] = React.useState("# Hello Aksha!\n\nWrite markdown here.");
+---
 
-      // Render the component
-      return React.createElement(AkshaEditor, {
-        value: content,
-        onChange: (newContent) => setContent(newContent),
-        height: "700px" // Set a fixed height for the editor
-      });
+## 3. Imperative Editor Handle (`onEditorReady`)
+
+Great for platforms like **Aksha Docs** that inject templates, snippets, or trigger search from external buttons:
+
+```tsx
+import { useRef, useState } from "react";
+import {
+  MarkdownEditor,
+  AD_DIAGRAM_TEMPLATES,
+  type AkshaEditorInstance,
+} from "aksha-md-editor";
+import "aksha-md-editor/styles.css";
+
+export default function AkshaDocsWorkspace() {
+  const [doc, setDoc] = useState("# Aksha Docs Workspace\n\n");
+  const editorRef = useRef<AkshaEditorInstance | null>(null);
+
+  const insertPhysicsTemplate = () => {
+    const physics = AD_DIAGRAM_TEMPLATES.find((t) => t.id === "physics-spring");
+    if (physics) {
+      editorRef.current?.insertText(`\n${physics.snippet}\n`);
     }
-
-    // Mount the app
-    const root = createRoot(document.getElementById('editor-container'));
-    root.render(React.createElement(App));
-  </script>
-</body>
-</html>
-```
-
----
-
-## Blog Post Editor
-
-A complete blog post editor with save functionality:
-
-```tsx {47}
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function BlogEditor() {
-  const [post, setPost] = useState("# My Blog Post\n\nWrite your blog post here using markdown.\n\n## Introduction\n\nThis is the introduction paragraph.\n\n## Main Content\n\nAdd your main content here with:\n\n- Lists\n- **Bold text**\n- *Italic text*\n- [Links](https://example.com)\n\n## Conclusion\n\nWrap up your post here.");
-
-  const handleSave = () => {
-    alert("Post saved! Content: " + post.substring(0, 50) + "...");
   };
-
-  return (
-    <div style={{ padding: '20px' }}>
-      <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0 }}>Blog Post Editor</h2>
-        <button 
-          onClick={handleSave}
-          style={{
-            padding: '8px 16px',
-            background: '#7c3aed',
-            color: 'white',
-            border: 'none',
-            borderRadius: '6px',
-            cursor: 'pointer',
-            fontWeight: '500'
-          }}
-        >
-          Save Post
-        </button>
-      </div>
-      <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
-        <MarkdownEditor
-          value={post}
-          onChange={setPost}
-          onSave={handleSave}
-          theme="auto"
-          height="600px"
-          defaultViewMode="split"
-        />
-      </div>
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <BlogEditor/>
-  );
-}
-```
-
----
-
-## Documentation Viewer
-
-A read-only documentation viewer:
-
-```tsx {22}
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function DocViewer() {
-  const docContent = "# Documentation\n\nThis is a read-only documentation viewer.\n\n## Features\n\n- Read-only mode\n- Preview-only view\n- Perfect for documentation sites\n\n## Code Example\n\n```javascript\nfunction example() {\n  return \"Hello, World!\";\n}\n```\n\n## Math Example\n\nInline: $E = mc^2$\n\nBlock:\n$$\n\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}\n$$";
-
-  return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
-      <MarkdownEditor
-        value={docContent}
-        readOnly={true}
-        defaultViewMode="preview"
-        theme="auto"
-        height="500px"
-      />
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <DocViewer/>
-  );
-}
-```
-
----
-
-## Note Taking App
-
-A note-taking application with auto-save:
-
-```tsx {5-15,49}
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function NoteTaker() {
-  const [note, setNote] = useState("# My Notes\n\n## Today's Tasks\n\n- [ ] Complete project documentation\n- [ ] Review code changes\n- [ ] Update dependencies\n\n## Ideas\n\n- Feature idea 1\n- Feature idea 2");
-
-  const [lastSaved, setLastSaved] = useState("Never");
-
-  const handleAutoSave = (content) => {
-    // Simulate auto-save
-    setTimeout(() => {
-      setLastSaved(new Date().toLocaleTimeString());
-    }, 500);
-  };
-
-  return (
-    <div style={{ padding: '20px' }}>
-      <div style={{ 
-        marginBottom: '16px', 
-        padding: '12px', 
-        background: '#f3f4f6', 
-        borderRadius: '6px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <h2 style={{ margin: 0 }}>My Notes</h2>
-        <span style={{ fontSize: '14px', color: '#6b7280' }}>
-          Last saved: {lastSaved}
-        </span>
-      </div>
-      <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
-        <MarkdownEditor
-          value={note}
-          onChange={setNote}
-          onDebouncedChange={handleAutoSave}
-          theme="auto"
-          height="500px"
-          placeholder="Start taking notes..."
-        />
-      </div>
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <NoteTaker/>
-  );
-}
-```
-
----
-
-## Dark Theme Editor
-
-An editor with dark theme:
-
-```tsx {6,9-14,28} 
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function DarkEditor() {
-  const [content, setContent] = useState("# Dark Theme Editor\n\nThis editor uses the dark theme.\n\n## Features\n\n- Dark mode optimized\n- Easy on the eyes\n- Professional look");
-
-  return (
-    <div style={{ 
-      padding: '20px', 
-      background: '#1f2937', 
-      borderRadius: '12px',
-      minHeight: '500px'
-    }}>
-      <MarkdownEditor
-        value={content}
-        onChange={setContent}
-        theme="dark"
-        height="450px"
-        defaultViewMode="split"
-      />
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <DarkEditor/>
-  );
-}
-```
-
----
-
-## Custom Styling
-
-Apply custom CSS to the editor:
-
-```tsx {6,26} 
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function CustomStyledEditor() {
-  const [content, setContent] = useState("# Custom Styled Editor\n\nThis editor has custom CSS applied.\n\n## Styling Options\n\nYou can customize:\n- Colors\n- Borders\n- Spacing\n- Fonts");
 
   return (
     <div>
-      <style>{".custom-editor { border: 2px solid #7c3aed; border-radius: 12px; overflow: hidden; } .custom-editor .toolbar-container { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }"}</style>
-      <div className="custom-editor">
-        <MarkdownEditor
-          value={content}
-          onChange={setContent}
-          theme="light"
-          height="400px"
-          className="custom-editor"
-        />
+      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+        <button onClick={insertPhysicsTemplate}>Insert Physics Diagram</button>
+        <button onClick={() => editorRef.current?.openSearch()}>Find / Replace</button>
+        <button onClick={() => editorRef.current?.focus()}>Focus Editor</button>
       </div>
-    </div>
-  );
-}
 
-export default function App() {
-  return (
-    <CustomStyledEditor/>
-  );
-}
-
-```
-
----
-
-## Math Equations Example
-
-Editor with math equation support:
-
-```tsx {6,23} 
-import { useState } from 'react';
-import { MarkdownEditor } from 'aksha-md-editor';
-import 'aksha-md-editor/styles.css';
-
-function MathEditor() {
-  const [content, setContent] = useState("# Math Equations\n\n## Inline Math\n\nEinstein's famous equation: $E = mc^2$\n\nPythagorean theorem: $c = \\\\sqrt{a^2 + b^2}$\n\n## Block Math\n\n$$\n\\\\int_{0}^{1} x^2 \\\\, dx = \\\\frac{1}{3}\n$$\n\n$$\nS_n = \\\\sum_{i=1}^{n} i = \\\\frac{n(n+1)}{2}\n$$");
-
-  return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: '8px', overflow: 'hidden' }}>
       <MarkdownEditor
-        value={content}
-        onChange={setContent}
-        theme="auto"
-        height="500px"
-        defaultViewMode="split"
+        value={doc}
+        onChange={setDoc}
+        onEditorReady={(instance) => {
+          editorRef.current = instance;
+        }}
+        height="620px"
       />
     </div>
   );
 }
-
-export default function App() {
-  return (
-    <MathEditor/>
-  );
-}
 ```
 
 ---
+
+## 4. Read-Only Documentation Viewer
+
+Use `<Preview />` or `readOnly` mode to render Markdown + KaTeX + Aksha Diagrams cleanly:
+
+```tsx
+import { Preview } from "aksha-md-editor";
+import "aksha-md-editor/styles.css";
+
+export default function DocsViewer({ content }: { content: string }) {
+  return (
+    <div style={{ border: "1px solid #e2e8f0", borderRadius: 12, overflow: "hidden" }}>
+      <Preview
+        content={content}
+        theme="auto"
+        showSidebar={true}
+        enableAkshaDiagrams={true}
+      />
+    </div>
+  );
+}
+```

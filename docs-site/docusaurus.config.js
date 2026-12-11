@@ -1,42 +1,105 @@
 // @ts-check
-// `@type` JSDoc annotations allow editor autocompletion and type checking
-// (when paired with `@ts-check`).
-// There are various equivalent ways to declare your Docusaurus config.
-// See: https://docusaurus.io/docs/api/docusaurus-config
-
 import { themes as prismThemes } from 'prism-react-renderer';
-import { Github } from 'lucide-react';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Aksha MD Editor',
-  tagline: 'A highly optimized production-ready Markdown Editor for React',
+  tagline: 'Modern, Mobile-Responsive Markdown Editor for React with Aksha Diagrams, KaTeX & Live Preview',
   favicon: 'https://aksha-md-editor-docs.akashhalder.in/favicon.ico',
 
-  // Set the production url of your site here
-  url: 'https://Nil369.github.io',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
+  url: 'https://aksha-md-editor-docs.akashhalder.in',
   baseUrl: '/',
 
-  // GitHub pages deployment config.
-  organizationName: 'Nil369', // Usually your GitHub org/user name.
-  projectName: 'aksha-md-editor', // Usually your repo name.
+  organizationName: 'Nil369',
+  projectName: 'aksha-md-editor',
 
   onBrokenLinks: 'throw',
+  onBrokenMarkdownLinks: 'warn',
 
   markdown: {
     mermaid: true,
   },
 
-  // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang. For example, if your site is Chinese, you
-  // may want to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
-    path: 'i18n'
+    path: 'i18n',
   },
+
+  headTags: [
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'keywords',
+        content:
+          'react markdown editor, aksha md editor, aksha diagrams, aksha docs, shadcn markdown editor, mobile responsive markdown editor, katex markdown editor, mermaid markdown react, typescript markdown editor',
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'author',
+        content: 'Akash Halder (Akash Halder Technologia)',
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        property: 'og:type',
+        content: 'website',
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        property: 'og:site_name',
+        content: 'Aksha MD Editor',
+      },
+    },
+    {
+      tagName: 'meta',
+      attributes: {
+        name: 'twitter:card',
+        content: 'summary_large_image',
+      },
+    },
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'canonical',
+        href: 'https://aksha-md-editor-docs.akashhalder.in/',
+      },
+    },
+    {
+      tagName: 'script',
+      attributes: {
+        type: 'application/ld+json',
+      },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Aksha MD Editor',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web, React 18+, React 19+',
+        url: 'https://aksha-md-editor-docs.akashhalder.in/',
+        downloadUrl: 'https://www.npmjs.com/package/aksha-md-editor',
+        softwareVersion: '2.0.0',
+        license: 'https://opensource.org/licenses/MIT',
+        description:
+          'A fast, mobile-responsive, production-ready Markdown Editor for React powered by shadcn/ui, Aksha Diagrams, KaTeX, Mermaid, and ECharts.',
+        author: {
+          '@type': 'Person',
+          name: 'Akash Halder',
+          url: 'https://akashhalder.in/',
+        },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      }),
+    },
+  ],
 
   presets: [
     [
@@ -48,9 +111,14 @@ const config = {
           editUrl:
             'https://github.com/Nil369/aksha-md-editor/tree/main/docs-site/',
           path: 'docs',
-          routeBasePath: 'docs'
+          routeBasePath: 'docs',
         },
         blog: false,
+        sitemap: {
+          changefreq: 'weekly',
+          priority: 0.8,
+          filename: 'sitemap.xml',
+        },
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -58,23 +126,14 @@ const config = {
     ],
   ],
 
-  themes: [
-    '@docusaurus/theme-live-codeblock',
-  ],
+  themes: ['@docusaurus/theme-live-codeblock'],
 
   plugins: [
     [
-      require.resolve("@easyops-cn/docusaurus-search-local"),
+      require.resolve('@easyops-cn/docusaurus-search-local'),
       {
-        // Highlighted options for client-side search:
-        hashed: true, // Recommended for long-term caching of the index file
-        // Docs, blog, and pages will be indexed by default.
-        // You can customize which content is indexed:
-        // indexPages: true, 
-        // language: ["en", "zh"], // Supports multiple languages
-        
-        // Optional: for better search results, you can also enable content highlighting
-        highlightSearchTermsOnTargetPage: true, 
+        hashed: true,
+        highlightSearchTermsOnTargetPage: true,
       },
     ],
   ],
@@ -82,7 +141,25 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      image: 'img/social-card.jpg',
+      image:
+        'https://ik.imagekit.io/AkashPortfolioAssets/product_demo_videos/aksha_docs/aksha-md-editor-banner.png',
+      metadata: [
+        {
+          name: 'description',
+          content:
+            'Aksha MD Editor v2 — Fast, mobile-responsive React Markdown Editor built on shadcn/ui with Aksha Diagrams, KaTeX, Mermaid, and ECharts.',
+        },
+        {
+          property: 'og:title',
+          content:
+            'Aksha MD Editor — Modern Markdown Editor for React',
+        },
+        {
+          property: 'og:description',
+          content:
+            'Production-ready React Markdown Editor with shadcn/ui toolbar, Aksha Diagrams vector SVGs, KaTeX math, and mobile touch support.',
+        },
+      ],
       navbar: {
         title: 'Aksha MD Editor',
         logo: {
@@ -97,9 +174,19 @@ const config = {
             label: 'Documentation',
           },
           {
-            href: '/docs/api-reference',
+            to: '/docs/aksha-diagrams',
+            label: 'Aksha Diagrams',
+            position: 'left',
+          },
+          {
+            to: '/docs/api-reference',
             label: 'API',
             position: 'left',
+          },
+          {
+            href: 'https://akshadocs.akashhalder.in/',
+            label: 'Aksha Docs',
+            position: 'right',
           },
           {
             href: 'https://github.com/Nil369/aksha-md-editor',
@@ -112,11 +199,19 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Docs',
+            title: 'Documentation',
             items: [
+              {
+                label: 'Introduction',
+                to: '/docs/introduction',
+              },
               {
                 label: 'Getting Started',
                 to: '/docs/getting-started',
+              },
+              {
+                label: 'Aksha Diagrams Integration',
+                to: '/docs/aksha-diagrams',
               },
               {
                 label: 'API Reference',
@@ -125,7 +220,24 @@ const config = {
             ],
           },
           {
-            title: 'Community',
+            title: 'Ecosystem',
+            items: [
+              {
+                label: 'Aksha Docs',
+                href: 'https://akshadocs.akashhalder.in/',
+              },
+              {
+                label: 'Aksha Diagrams',
+                href: 'https://aksha-diagrams.akashhalder.in/',
+              },
+              {
+                label: 'Akash Halder Technologia',
+                href: 'https://akashhalder.in/',
+              },
+            ],
+          },
+          {
+            title: 'Package & Source',
             items: [
               {
                 label: 'GitHub',
@@ -137,17 +249,8 @@ const config = {
               },
             ],
           },
-          {
-            title: 'More',
-            items: [
-              {
-                label: 'Akash Halder Technologia',
-                href: 'https://akashhalder.in/',
-              },
-            ],
-          },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} Aksha MD Editor.`,
+        copyright: `Copyright © ${new Date().getFullYear()} Aksha MD Editor — Built by Akash Halder Technologia.`,
       },
       prism: {
         theme: prismThemes.github,
@@ -159,7 +262,7 @@ const config = {
         showWrapButton: true,
         defaultWrap: true,
         showLineNumbers: true,
-      }
+      },
     }),
 };
 
